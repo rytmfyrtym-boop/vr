@@ -18,7 +18,6 @@ class HeadTracker(private val context: Context) : SensorEventListener {
 
     private val rawMatrix = FloatArray(16)
     private val remapped = FloatArray(16)
-    private val transposed = FloatArray(16)
     private val glWorldToAndroidWorld = FloatArray(16).apply {
         Matrix.setRotateM(this, 0, 90f, 1f, 0f, 0f)
     }
@@ -80,7 +79,7 @@ class HeadTracker(private val context: Context) : SensorEventListener {
                 )
             }
             else -> {
-                // Default landscape (ROTATION_90): +X is old -Y, +Y is old +X
+                // Landscape (ROTATION_90): +X is old -Y, +Y is old +X
                 SensorManager.remapCoordinateSystem(
                     rawMatrix,
                     SensorManager.AXIS_MINUS_Y,
@@ -90,12 +89,11 @@ class HeadTracker(private val context: Context) : SensorEventListener {
             }
         }
 
-        // remapped is device -> Android world; transpose gives Android world -> camera
-        Matrix.transposeM(transposed, 0, remapped, 0)
-        // Convert OpenGL world (+Y up, -Z forward) -> Android world (+Z up, +Y north) -> camera
-        Matrix.multiplyMM(baseView, 0, transposed, 0, glWorldToAndroidWorld, 0)
+        // SensorManager outputs row-major (device -> world), which in OpenGL column-major
+        // is already the transpose (Android world -> camera).
+        Matrix.multiplyMM(baseView, 0, remapped, 0, glWorldToAndroidWorld, 0)
 
-        // Forward look direction in OpenGL world space is -row2 of baseView (column-major: elements 2, 6, 10)
+        // Forward look direction in OpenGL world space
         val fx = -baseView[2]
         val fz = -baseView[10]
         val yawRad = atan2(fx.toDouble(), (-fz).toDouble())

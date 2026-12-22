@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.graphics.SurfaceTexture
 import android.opengl.GLSurfaceView
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -160,6 +161,22 @@ abstract class VrActivity : AppCompatActivity() {
         headTracker.stop()
         glSurfaceView.onPause()
         super.onPause()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> {
+                settings.ipd = (settings.ipd + 0.02f).coerceIn(-0.35f, 0.25f)
+                applyLensSettings()
+                return true
+            }
+            KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                settings.ipd = (settings.ipd - 0.02f).coerceIn(-0.35f, 0.25f)
+                applyLensSettings()
+                return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onDestroy() {
