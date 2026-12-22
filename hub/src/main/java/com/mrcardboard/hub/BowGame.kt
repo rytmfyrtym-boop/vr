@@ -59,7 +59,7 @@ class BowGame(
             val drawPos = HandMath.handWorldPos(drawHand, view, proj)
             val dist = (bowPos - drawPos).length()
 
-            if (drawHand.pinching) {
+            if (drawHand.grabbing || drawHand.pinching) {
                 if (!drawing && dist < 0.28f) {
                     drawing = true
                 }
@@ -78,7 +78,7 @@ class BowGame(
             val ray = HandMath.handRay(h, view, proj)
             bowPos = HandMath.handWorldPos(h, view, proj)
             aimDir = ray.dir
-            if (h.pinching) {
+            if (h.grabbing || h.pinching) {
                 drawing = true
                 drawAmount = (drawAmount + clampedDt).coerceIn(0f, 1f)
             } else if (drawing) {

@@ -31,11 +31,13 @@ data class HandState(
     val x: Float,
     val y: Float,
     val pinching: Boolean,
+    val grabbing: Boolean,
     val handScale: Float,
     val thumbX: Float,
     val thumbY: Float,
     val indexX: Float,
     val indexY: Float,
+    val landmarks: List<Pair<Float, Float>>,
     val timestampMs: Long
 )
 
@@ -43,9 +45,11 @@ class HandInputProcessor(
     private val onHands: (List<HandState>) -> Unit
 ) {
     companion object {
-        private const val PINCH_DOWN_RATIO = 0.25f
-        private const val PINCH_UP_RATIO = 0.35f
-        private const val EMA_ALPHA = 0.5f
+        private const val PINCH_DOWN_RATIO = 0.28f
+        private const val PINCH_UP_RATIO = 0.38f
+        private const val GRAB_DOWN_RATIO = 1.32f
+        private const val GRAB_UP_RATIO = 1.55f
+        private const val EMA_ALPHA = 0.45f
     }
 
     private class TrackedHand {
@@ -53,6 +57,7 @@ class HandInputProcessor(
         var smoothX = 0.5f
         var smoothY = 0.5f
         var isPinching = false
+        var isGrabbing = false
     }
 
     private val slots = Array(2) { TrackedHand() }
@@ -64,6 +69,7 @@ class HandInputProcessor(
             for (s in slots) {
                 s.hasSmoothed = false
                 s.isPinching = false
+                s.isGrabbing = false
             }
             onHands(emptyList())
             return
@@ -73,7 +79,7 @@ class HandInputProcessor(
         for (i in hands.indices) {
             if (i >= slots.size) break
             val lm = hands[i]
-            if (lm.size < 10) continue
+            if (lm.size < 21) continue
 
             val slot = slots[i]
             val wrist = lm[0]
@@ -91,15 +97,32 @@ class HandInputProcessor(
                 (thumb.y() - index.y()).toDouble()
             ).toFloat()
 
-            val ratio = pinchDist / handScale
+            val pinchRatio = pinchDist / handScale
             slot.isPinching = if (slot.isPinching) {
-                ratio < PINCH_UP_RATIO
+                pinchRatio < PINCH_UP_RATIO
             } else {
-                ratio < PINCH_DOWN_RATIO
+                pinchRatio < PINCH_DOWN_RATIO
             }
 
-            val rawX = if (slot.isPinching) (thumb.x() + index.x()) * 0.5f else index.x()
-            val rawY = if (slot.isPinching) (thumb.y() + index.y()) * 0.5f else index.y()
+            // Fist / grab detection: average distance of 4 fingertips (8,12,16,20) to wrist (0)
+            val tipIndices = intArrayOf(8, 12, 16, 20)
+            var tipSum = 0f
+            for (ti in tipIndices) {
+                tipSum += hypot(
+                    (lm[ti].x() - wrist.x()).toDouble(),
+                    (lm[ti].y() - wrist.y()).toDouble()
+                ).toFloat()
+            }
+            val grabRatio = (tipSum / 4f) / handScale
+            slot.isGrabbing = if (slot.isGrabbing) {
+                grabRatio < GRAB_UP_RATIO
+            } else {
+                grabRatio < GRAB_DOWN_RATIO
+            }
+
+            // Always track the index fingertip so cursor NEVER jumps during a pinch
+            val rawX = index.x()
+            val rawY = index.y()
 
             if (!slot.hasSmoothed) {
                 slot.smoothX = rawX
@@ -110,16 +133,23 @@ class HandInputProcessor(
                 slot.smoothY += EMA_ALPHA * (rawY - slot.smoothY)
             }
 
+            val pts = ArrayList<Pair<Float, Float>>(21)
+            for (k in 0 until 21) {
+                pts.add(lm[k].x() to lm[k].y())
+            }
+
             out.add(
                 HandState(
                     x = slot.smoothX,
                     y = slot.smoothY,
                     pinching = slot.isPinching,
+                    grabbing = slot.isGrabbing,
                     handScale = handScale,
                     thumbX = thumb.x(),
                     thumbY = thumb.y(),
                     indexX = index.x(),
                     indexY = index.y(),
+                    landmarks = pts,
                     timestampMs = now
                 )
             )
@@ -127,6 +157,7 @@ class HandInputProcessor(
         for (j in hands.size until slots.size) {
             slots[j].hasSmoothed = false
             slots[j].isPinching = false
+            slots[j].isGrabbing = false
         }
         onHands(out)
     }
@@ -137,14 +168,27 @@ class PanelTouchMapper(
     private val panelHeight: Int,
     private val onMotionEvent: (MotionEvent) -> Unit
 ) {
+    companion object {
+        private const val DWELL_RADIUS_PX = 42f
+        private const val DWELL_TIME_MS = 550L
+        private const val DWELL_COOLDOWN_MS = 850L
+    }
+
     private var touchActive = false
     private var downTime = 0L
     private var lastPx = 0f
     private var lastPy = 0f
 
+    // Dwell-click state (tap by holding index finger on a button)
+    private var dwellAnchorX = 0f
+    private var dwellAnchorY = 0f
+    private var dwellStartMs = 0L
+    private var lastDwellClickMs = 0L
+
     fun update(uv: Pair<Float, Float>?, pinching: Boolean) {
         val now = SystemClock.uptimeMillis()
         if (pinching) {
+            dwellStartMs = 0L
             if (!touchActive) {
                 if (uv != null) {
                     val px = (uv.first.coerceIn(0f, 1f)) * panelWidth
@@ -156,8 +200,7 @@ class PanelTouchMapper(
                     emit(downTime, now, MotionEvent.ACTION_DOWN, px, py)
                 }
             } else {
-                // Stabilize cursor for the first 90ms of a pinch so clicks don't jitter off buttons
-                if (now - downTime > 90L && uv != null) {
+                if (now - downTime > 110L && uv != null) {
                     lastPx = (uv.first.coerceIn(0f, 1f)) * panelWidth
                     lastPy = (uv.second.coerceIn(0f, 1f)) * panelHeight
                 }
@@ -165,6 +208,23 @@ class PanelTouchMapper(
             }
         } else {
             release()
+            if (uv != null) {
+                val px = (uv.first.coerceIn(0f, 1f)) * panelWidth
+                val py = (uv.second.coerceIn(0f, 1f)) * panelHeight
+                if (dwellStartMs == 0L || hypot((px - dwellAnchorX).toDouble(), (py - dwellAnchorY).toDouble()) > DWELL_RADIUS_PX) {
+                    dwellAnchorX = px
+                    dwellAnchorY = py
+                    dwellStartMs = now
+                } else if (now - dwellStartMs >= DWELL_TIME_MS && now - lastDwellClickMs >= DWELL_COOLDOWN_MS) {
+                    lastDwellClickMs = now
+                    dwellStartMs = now
+                    SoundFx.playClick()
+                    emit(now, now, MotionEvent.ACTION_DOWN, px, py)
+                    emit(now, now + 20L, MotionEvent.ACTION_UP, px, py)
+                }
+            } else {
+                dwellStartMs = 0L
+            }
         }
     }
 

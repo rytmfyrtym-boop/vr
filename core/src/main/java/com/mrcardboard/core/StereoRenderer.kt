@@ -67,7 +67,16 @@ abstract class StereoRenderer(
     private val fullQuadTex: FloatBuffer = GlUtil.createFloatBuffer(
         floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f)
     )
-    private val pointPosBuffer: FloatBuffer = GlUtil.createFloatBuffer(FloatArray(6))
+    private val pointPosBuffer: FloatBuffer = GlUtil.createFloatBuffer(FloatArray(42))
+    private val linePosBuffer: FloatBuffer = GlUtil.createFloatBuffer(FloatArray(84))
+
+    private val handConnections = intArrayOf(
+        0, 1, 1, 2, 2, 3, 3, 4,         // Thumb
+        0, 5, 5, 6, 6, 7, 7, 8,         // Index
+        5, 9, 9, 10, 10, 11, 11, 12,    // Middle
+        9, 13, 13, 14, 14, 15, 15, 16,  // Ring
+        13, 17, 0, 17, 17, 18, 18, 19, 19, 20 // Pinky & palm
+    )
 
     open fun onGlReady() {}
 
@@ -200,29 +209,55 @@ abstract class StereoRenderer(
         GLES30.glUseProgram(pointProgram)
         val uPointSize = GLES30.glGetUniformLocation(pointProgram, "uPointSize")
         val uColor = GLES30.glGetUniformLocation(pointProgram, "uColor")
+        GLES30.glEnableVertexAttribArray(0)
 
         for (h in hands) {
-            pointPosBuffer.position(0)
-            pointPosBuffer.put(h.thumbX * 2f - 1f); pointPosBuffer.put(1f - h.thumbY * 2f)
-            pointPosBuffer.put(h.indexX * 2f - 1f); pointPosBuffer.put(1f - h.indexY * 2f)
-            pointPosBuffer.position(0)
+            val active = h.pinching || h.grabbing
 
-            GLES30.glUniform1f(uPointSize, 16f)
-            GLES30.glUniform4f(uColor, 0.7f, 0.85f, 1.0f, 0.6f)
-            GLES30.glEnableVertexAttribArray(0)
-            GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 0, pointPosBuffer)
-            GLES30.glDrawArrays(GLES30.GL_POINTS, 0, 2)
+            // 1. Draw hand skeleton bones (GL_LINES)
+            if (h.landmarks.size >= 21) {
+                linePosBuffer.position(0)
+                for (idx in handConnections) {
+                    val p = h.landmarks[idx]
+                    linePosBuffer.put(p.first * 2f - 1f)
+                    linePosBuffer.put(1f - p.second * 2f)
+                }
+                linePosBuffer.position(0)
+                GLES30.glLineWidth(5f)
+                if (active) {
+                    GLES30.glUniform4f(uColor, 0.20f, 0.95f, 0.45f, 0.85f)
+                } else {
+                    GLES30.glUniform4f(uColor, 0.25f, 0.82f, 1.0f, 0.78f)
+                }
+                GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 0, linePosBuffer)
+                GLES30.glDrawArrays(GLES30.GL_LINES, 0, handConnections.size)
 
-            pointPosBuffer.position(0)
-            pointPosBuffer.put(h.x * 2f - 1f); pointPosBuffer.put(1f - h.y * 2f)
-            pointPosBuffer.position(0)
-
-            GLES30.glUniform1f(uPointSize, if (h.pinching) 34f else 26f)
-            if (h.pinching) {
-                GLES30.glUniform4f(uColor, 0.15f, 0.95f, 0.35f, 0.95f)
-            } else {
-                GLES30.glUniform4f(uColor, 1.0f, 1.0f, 1.0f, 0.95f)
+                // 2. Draw 21 joint dots
+                pointPosBuffer.position(0)
+                for (p in h.landmarks) {
+                    pointPosBuffer.put(p.first * 2f - 1f)
+                    pointPosBuffer.put(1f - p.second * 2f)
+                }
+                pointPosBuffer.position(0)
+                GLES30.glUniform1f(uPointSize, 12f)
+                GLES30.glUniform4f(uColor, 0.92f, 0.96f, 1.0f, 0.85f)
+                GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 0, pointPosBuffer)
+                GLES30.glDrawArrays(GLES30.GL_POINTS, 0, 21)
             }
+
+            // 3. Draw main index-finger cursor dot
+            pointPosBuffer.position(0)
+            pointPosBuffer.put(h.x * 2f - 1f)
+            pointPosBuffer.put(1f - h.y * 2f)
+            pointPosBuffer.position(0)
+
+            GLES30.glUniform1f(uPointSize, if (active) 32f else 24f)
+            if (active) {
+                GLES30.glUniform4f(uColor, 0.15f, 0.95f, 0.35f, 0.98f)
+            } else {
+                GLES30.glUniform4f(uColor, 1.0f, 1.0f, 1.0f, 0.98f)
+            }
+            GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 0, pointPosBuffer)
             GLES30.glDrawArrays(GLES30.GL_POINTS, 0, 1)
         }
         GLES30.glDisableVertexAttribArray(0)

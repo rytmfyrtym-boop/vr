@@ -92,7 +92,7 @@ class BallsGame(
             val worldPos = HandMath.handWorldPos(primaryHand, view, proj)
             val now = primaryHand.timestampMs
 
-            if (primaryHand.pinching) {
+            if (primaryHand.grabbing || primaryHand.pinching) {
                 if (heldBall == null) {
                     val nearest = spheres.minByOrNull { (it.pos - worldPos).length() }
                     val picked = if (nearest != null && (nearest.pos - worldPos).length() < 0.15f) {
