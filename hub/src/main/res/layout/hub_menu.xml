@@ -49,26 +49,39 @@
                 android:id="@+id/btnBalls"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_margin="10dp"
+                android:layout_margin="8dp"
                 android:layout_weight="1"
                 android:backgroundTint="#FFE0533C"
-                android:text="⚾ Броски мячиков"
+                android:text="⚾ Мячики"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFFFF"
-                android:textSize="28sp"
+                android:textSize="26sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnBow"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_margin="10dp"
+                android:layout_margin="8dp"
                 android:layout_weight="1"
                 android:backgroundTint="#FF2E9E5B"
-                android:text="🏹 Стрельба из лука"
+                android:text="🏹 Лук"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFFFF"
-                android:textSize="28sp"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnPop"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_margin="8dp"
+                android:layout_weight="1"
+                android:backgroundTint="#FF9B3BE0"
+                android:text="🎈 Шарики"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="26sp"
                 android:textStyle="bold" />
         </LinearLayout>
 

@@ -4,6 +4,7 @@ import android.opengl.Matrix
 import com.mrcardboard.core.HandMath
 import com.mrcardboard.core.HandState
 import com.mrcardboard.core.Mesh
+import com.mrcardboard.core.SoundFx
 import com.mrcardboard.core.Vec3
 import java.util.ArrayDeque
 
@@ -127,6 +128,7 @@ class BallsGame(
 
         Physics.step(dt, spheres, allBoxes) { _ ->
             score += 10
+            SoundFx.playHit()
             notifyHud(force = true)
         }
 
@@ -139,6 +141,7 @@ class BallsGame(
                 if (d < t.radius + s.radius) {
                     t.hitCooldown = 0.6f
                     score += 25
+                    SoundFx.playTarget()
                     s.vel = Vec3(s.vel.x * 0.3f, s.vel.y * 0.3f, -s.vel.z * 0.4f)
                     notifyHud(force = true)
                 }

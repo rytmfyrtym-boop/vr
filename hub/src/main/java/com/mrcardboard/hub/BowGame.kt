@@ -4,6 +4,7 @@ import android.opengl.Matrix
 import com.mrcardboard.core.HandMath
 import com.mrcardboard.core.HandState
 import com.mrcardboard.core.Mesh
+import com.mrcardboard.core.SoundFx
 import com.mrcardboard.core.Vec3
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -116,6 +117,7 @@ class BowGame(
                             else -> 10
                         }
                         score += pts
+                        SoundFx.playTarget()
                         onScoreChanged(score)
                         break
                     }
@@ -128,6 +130,7 @@ class BowGame(
         val speed = 8f + 22f * drawAmount
         if (arrows.size > 20) arrows.removeAt(0)
         arrows.add(Arrow(pos = bowPos, vel = aimDir * speed))
+        SoundFx.playBowRelease()
     }
 
     fun draw(

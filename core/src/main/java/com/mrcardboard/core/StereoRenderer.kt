@@ -17,7 +17,7 @@ abstract class StereoRenderer(
 
     companion object {
         const val FBO_WIDTH = 1280
-        const val FBO_HEIGHT = 1440
+        const val FBO_HEIGHT = 960
     }
 
     @Volatile var k1: Float = 0.22f

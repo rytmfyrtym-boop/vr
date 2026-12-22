@@ -18,6 +18,7 @@ import android.widget.TextView
 import com.mrcardboard.core.HandState
 import com.mrcardboard.core.HeadTracker
 import com.mrcardboard.core.Mesh
+import com.mrcardboard.core.SoundFx
 import com.mrcardboard.core.StereoRenderer
 import com.mrcardboard.core.Vec3
 import com.mrcardboard.core.VrActivity
@@ -30,7 +31,7 @@ class HubActivity : VrActivity() {
         private const val YOUTUBE_URL = "https://m.youtube.com"
     }
 
-    private enum class HubMode { MENU, YOUTUBE, BALLS, BOW }
+    private enum class HubMode { MENU, YOUTUBE, BALLS, BOW, POP }
 
     @Volatile
     private var mode: HubMode = HubMode.MENU
@@ -51,6 +52,7 @@ class HubActivity : VrActivity() {
 
     private lateinit var ballsGame: BallsGame
     private lateinit var bowGame: BowGame
+    private lateinit var popGame: PopGame
 
     override fun createRenderer(
         headTracker: HeadTracker,
@@ -67,6 +69,13 @@ class HubActivity : VrActivity() {
             runOnUiThread {
                 tvHudScore?.text = "Очки: $score"
                 tvHudTimer?.text = "Лук (∞)"
+            }
+        }
+
+        popGame = PopGame { score, sec ->
+            runOnUiThread {
+                tvHudScore?.text = "Очки: $score"
+                tvHudTimer?.text = "Время: $sec"
             }
         }
 
@@ -115,10 +124,11 @@ class HubActivity : VrActivity() {
         val tilesContainer = pres.findViewById<View>(R.id.tilesContainer)
         val lensContainer = pres.findViewById<View>(R.id.lensContainer)
 
-        pres.findViewById<Button>(R.id.btnYouTube).setOnClickListener { enterMode(HubMode.YOUTUBE) }
-        pres.findViewById<Button>(R.id.btnBalls).setOnClickListener { enterMode(HubMode.BALLS) }
-        pres.findViewById<Button>(R.id.btnBow).setOnClickListener { enterMode(HubMode.BOW) }
-        pres.findViewById<Button>(R.id.btnRecenter).setOnClickListener { headTracker.recenter() }
+        pres.findViewById<Button>(R.id.btnYouTube).setOnClickListener { SoundFx.playClick(); enterMode(HubMode.YOUTUBE) }
+        pres.findViewById<Button>(R.id.btnBalls).setOnClickListener { SoundFx.playClick(); enterMode(HubMode.BALLS) }
+        pres.findViewById<Button>(R.id.btnBow).setOnClickListener { SoundFx.playClick(); enterMode(HubMode.BOW) }
+        pres.findViewById<Button>(R.id.btnPop).setOnClickListener { SoundFx.playClick(); enterMode(HubMode.POP) }
+        pres.findViewById<Button>(R.id.btnRecenter).setOnClickListener { SoundFx.playClick(); headTracker.recenter() }
 
         pres.findViewById<Button>(R.id.btnLens).setOnClickListener {
             tilesContainer.visibility = View.GONE
@@ -258,11 +268,13 @@ class HubActivity : VrActivity() {
         tvHudScore = pres.findViewById(R.id.tvHudScore)
         tvHudTimer = pres.findViewById(R.id.tvHudTimer)
 
-        pres.findViewById<Button>(R.id.btnHudMenu).setOnClickListener { enterMode(HubMode.MENU) }
+        pres.findViewById<Button>(R.id.btnHudMenu).setOnClickListener { SoundFx.playClick(); enterMode(HubMode.MENU) }
         pres.findViewById<Button>(R.id.btnHudRestart).setOnClickListener {
+            SoundFx.playClick()
             when (mode) {
                 HubMode.BALLS -> ballsGame.reset()
                 HubMode.BOW -> bowGame.reset()
+                HubMode.POP -> popGame.reset()
                 else -> Unit
             }
         }
@@ -272,7 +284,7 @@ class HubActivity : VrActivity() {
         mode = next
         menuPanel.visible = (next == HubMode.MENU)
         youtubePanel.visible = (next == HubMode.YOUTUBE)
-        hudPanel.visible = (next == HubMode.BALLS || next == HubMode.BOW)
+        hudPanel.visible = (next == HubMode.BALLS || next == HubMode.BOW || next == HubMode.POP)
 
         renderer.showCamera = when (next) {
             HubMode.YOUTUBE -> ytShowCamera
@@ -285,6 +297,7 @@ class HubActivity : VrActivity() {
         }
         if (next == HubMode.BALLS) ballsGame.reset()
         if (next == HubMode.BOW) bowGame.reset()
+        if (next == HubMode.POP) popGame.reset()
     }
 
     private fun seekListener(onChange: (Int) -> Unit) = object : SeekBar.OnSeekBarChangeListener {
@@ -299,7 +312,7 @@ class HubActivity : VrActivity() {
         when (mode) {
             HubMode.MENU -> menuPanel.handleHandInput(hands, renderer.lastViewMatrix, renderer.projMatrix)
             HubMode.YOUTUBE -> youtubePanel.handleHandInput(hands, renderer.lastViewMatrix, renderer.projMatrix)
-            HubMode.BALLS, HubMode.BOW -> hudPanel.handleHandInput(hands, renderer.lastViewMatrix, renderer.projMatrix)
+            HubMode.BALLS, HubMode.BOW, HubMode.POP -> hudPanel.handleHandInput(hands, renderer.lastViewMatrix, renderer.projMatrix)
         }
     }
 
@@ -316,7 +329,7 @@ class HubActivity : VrActivity() {
                     true
                 }
             }
-            HubMode.BALLS, HubMode.BOW -> {
+            HubMode.BALLS, HubMode.BOW, HubMode.POP -> {
                 enterMode(HubMode.MENU)
                 true
             }
@@ -395,6 +408,13 @@ class HubActivity : VrActivity() {
                     bowGame.update(dt, latestHands, view, proj)
                     if (sm != null && cm != null) {
                         bowGame.draw(sm, cm, view, proj, drawFn)
+                    }
+                    hudPanel.draw(oes3dProgram, view, proj, 0.92f)
+                }
+                HubMode.POP -> {
+                    popGame.update(dt, latestHands, view, proj)
+                    if (sm != null) {
+                        popGame.draw(sm, drawFn)
                     }
                     hudPanel.draw(oes3dProgram, view, proj, 0.92f)
                 }

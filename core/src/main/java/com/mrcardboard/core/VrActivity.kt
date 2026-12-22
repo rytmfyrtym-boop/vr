@@ -168,11 +168,15 @@ abstract class VrActivity : AppCompatActivity() {
             KeyEvent.KEYCODE_VOLUME_UP -> {
                 settings.ipd = (settings.ipd + 0.02f).coerceIn(-0.35f, 0.25f)
                 applyLensSettings()
+                SoundFx.playClick()
+                Toast.makeText(this, String.format("IPD: %.2f", settings.ipd), Toast.LENGTH_SHORT).show()
                 return true
             }
             KeyEvent.KEYCODE_VOLUME_DOWN -> {
                 settings.ipd = (settings.ipd - 0.02f).coerceIn(-0.35f, 0.25f)
                 applyLensSettings()
+                SoundFx.playClick()
+                Toast.makeText(this, String.format("IPD: %.2f", settings.ipd), Toast.LENGTH_SHORT).show()
                 return true
             }
         }

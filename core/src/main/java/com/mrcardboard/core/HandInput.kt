@@ -156,7 +156,8 @@ class PanelTouchMapper(
                     emit(downTime, now, MotionEvent.ACTION_DOWN, px, py)
                 }
             } else {
-                if (uv != null) {
+                // Stabilize cursor for the first 90ms of a pinch so clicks don't jitter off buttons
+                if (now - downTime > 90L && uv != null) {
                     lastPx = (uv.first.coerceIn(0f, 1f)) * panelWidth
                     lastPy = (uv.second.coerceIn(0f, 1f)) * panelHeight
                 }
