@@ -1,9 +1,12 @@
-name: Build APKs
+name: Build APK
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -33,17 +36,24 @@ jobs:
       - name: Accept Android licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Build Hub and Tube Debug APKs
-        run: gradle :hub:assembleDebug :tube:assembleDebug --no-daemon
+      - name: Build MR Cardboard Debug APK
+        run: |
+          gradle :hub:assembleDebug --no-daemon
+          cp hub/build/outputs/apk/debug/hub-debug.apk MR-Cardboard.apk
 
-      - name: Upload MR Games Hub APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mr-games-hub-apk
-          path: hub/build/outputs/apk/debug/*.apk
+          name: MR-Cardboard-apk
+          path: MR-Cardboard.apk
 
-      - name: Upload VR YouTube APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: vr-youtube-apk
-          path: tube/build/outputs/apk/debug/*.apk
+      - name: Publish direct APK to GitHub Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest MR-Cardboard.apk --clobber
+          else
+            gh release create latest MR-Cardboard.apk --title "MR Cardboard (Latest Alpha)" --notes "Прямая ссылка на чистый APK (YouTube + игры)."
+          fi

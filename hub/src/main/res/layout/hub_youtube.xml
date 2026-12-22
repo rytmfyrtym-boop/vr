@@ -15,9 +15,21 @@
         android:paddingHorizontal="16dp">
 
         <Button
-            android:id="@+id/btnBack"
+            android:id="@+id/btnYtMenu"
             android:layout_width="wrap_content"
             android:layout_height="60dp"
+            android:backgroundTint="#FFE0533C"
+            android:paddingHorizontal="18dp"
+            android:text="☰ Меню"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/btnYtBack"
+            android:layout_width="wrap_content"
+            android:layout_height="60dp"
+            android:layout_marginStart="10dp"
             android:backgroundTint="#FF2D3446"
             android:paddingHorizontal="18dp"
             android:text="← Назад"
@@ -26,7 +38,7 @@
             android:textSize="18sp" />
 
         <Button
-            android:id="@+id/btnHome"
+            android:id="@+id/btnYtHome"
             android:layout_width="wrap_content"
             android:layout_height="60dp"
             android:layout_marginStart="10dp"
@@ -38,7 +50,7 @@
             android:textSize="18sp" />
 
         <Button
-            android:id="@+id/btnRecenter"
+            android:id="@+id/btnYtRecenter"
             android:layout_width="wrap_content"
             android:layout_height="60dp"
             android:layout_marginStart="10dp"
@@ -50,7 +62,7 @@
             android:textSize="18sp" />
 
         <Button
-            android:id="@+id/btnSizeMinus"
+            android:id="@+id/btnYtSizeMinus"
             android:layout_width="wrap_content"
             android:layout_height="60dp"
             android:layout_marginStart="10dp"
@@ -62,7 +74,7 @@
             android:textSize="18sp" />
 
         <Button
-            android:id="@+id/btnSizePlus"
+            android:id="@+id/btnYtSizePlus"
             android:layout_width="wrap_content"
             android:layout_height="60dp"
             android:layout_marginStart="8dp"
@@ -74,7 +86,7 @@
             android:textSize="18sp" />
 
         <Button
-            android:id="@+id/btnBgToggle"
+            android:id="@+id/btnYtBgToggle"
             android:layout_width="wrap_content"
             android:layout_height="60dp"
             android:layout_marginStart="10dp"
@@ -84,99 +96,21 @@
             android:textAllCaps="false"
             android:textColor="#FFFFFFFF"
             android:textSize="18sp" />
-
-        <Button
-            android:id="@+id/btnLens"
-            android:layout_width="wrap_content"
-            android:layout_height="60dp"
-            android:layout_marginStart="10dp"
-            android:backgroundTint="#FF3A435C"
-            android:paddingHorizontal="18dp"
-            android:text="⚙ Линзы"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
-            android:textSize="18sp" />
-    </LinearLayout>
-
-    <!-- Collapsible Lens Settings -->
-    <LinearLayout
-        android:id="@+id/lensPanel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#FF171B26"
-        android:orientation="vertical"
-        android:padding="20dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tvK1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Дисторсия K1: 0.22"
-            android:textColor="#FFFFFFFF"
-            android:textSize="20sp" />
-
-        <SeekBar
-            android:id="@+id/seekK1"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:max="100" />
-
-        <TextView
-            android:id="@+id/tvK2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Дисторсия K2: 0.10"
-            android:textColor="#FFFFFFFF"
-            android:textSize="20sp" />
-
-        <SeekBar
-            android:id="@+id/seekK2"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:max="100" />
-
-        <TextView
-            android:id="@+id/tvIpd"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Смещение IPD: 0.00"
-            android:textColor="#FFFFFFFF"
-            android:textSize="20sp" />
-
-        <SeekBar
-            android:id="@+id/seekIpd"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:max="100" />
-
-        <Button
-            android:id="@+id/btnResetLens"
-            android:layout_width="wrap_content"
-            android:layout_height="54dp"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="#FF444B5E"
-            android:paddingHorizontal="20dp"
-            android:text="Сбросить линзы"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
-            android:textSize="18sp" />
     </LinearLayout>
 
     <!-- WebView + Fullscreen Video Container -->
     <FrameLayout
-        android:id="@+id/webContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
         <WebView
-            android:id="@+id/webView"
+            android:id="@+id/ytWebView"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
         <FrameLayout
-            android:id="@+id/customViewContainer"
+            android:id="@+id/ytCustomViewContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="#FF000000"

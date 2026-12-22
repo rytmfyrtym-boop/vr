@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "mr-cardboard"
-include(":core", ":hub", ":tube")
+include(":core", ":hub")

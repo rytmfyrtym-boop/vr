@@ -4,26 +4,41 @@
     android:layout_height="match_parent"
     android:background="#E612151F"
     android:orientation="vertical"
-    android:padding="28dp">
+    android:padding="24dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="MR Games Hub (Альфа)"
+        android:text="MR Cardboard"
         android:textColor="#FFFFFFFF"
         android:textSize="34sp"
         android:textStyle="bold" />
 
-    <!-- Main 2x2 Tile Grid -->
+    <!-- Main Tiles -->
     <LinearLayout
         android:id="@+id/tilesContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
+        <!-- Row 1: YouTube (wide) -->
+        <Button
+            android:id="@+id/btnYouTube"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_margin="10dp"
+            android:layout_weight="1"
+            android:backgroundTint="#FFCC181E"
+            android:text="▶ YouTube (Кинозал / MR)"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+
+        <!-- Row 2: Games -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -34,59 +49,60 @@
                 android:id="@+id/btnBalls"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_margin="12dp"
+                android:layout_margin="10dp"
                 android:layout_weight="1"
                 android:backgroundTint="#FFE0533C"
                 android:text="⚾ Броски мячиков"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFFFF"
-                android:textSize="30sp"
+                android:textSize="28sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnBow"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_margin="12dp"
+                android:layout_margin="10dp"
                 android:layout_weight="1"
                 android:backgroundTint="#FF2E9E5B"
                 android:text="🏹 Стрельба из лука"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFFFF"
-                android:textSize="30sp"
+                android:textSize="28sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Row 3: Settings & Recenter -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_weight="0.7"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnLens"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_margin="12dp"
+                android:layout_margin="10dp"
                 android:layout_weight="1"
                 android:backgroundTint="#FF3655B3"
                 android:text="⚙ Линзы"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFFFF"
-                android:textSize="28sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnRecenter"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_margin="12dp"
+                android:layout_margin="10dp"
                 android:layout_weight="1"
                 android:backgroundTint="#FF4A5568"
                 android:text="◎ Центр"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFFFF"
-                android:textSize="28sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
