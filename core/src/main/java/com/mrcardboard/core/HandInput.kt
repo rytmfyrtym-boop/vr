@@ -220,7 +220,7 @@ class PanelTouchMapper(
                     dwellStartMs = now
                     SoundFx.playClick()
                     emit(now, now, MotionEvent.ACTION_DOWN, px, py)
-                    emit(now, now + 20L, MotionEvent.ACTION_UP, px, py)
+                    emit(now, now + 60L, MotionEvent.ACTION_UP, px, py)
                 }
             } else {
                 dwellStartMs = 0L

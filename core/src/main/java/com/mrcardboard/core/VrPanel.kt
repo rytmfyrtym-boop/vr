@@ -11,6 +11,7 @@ import android.opengl.Matrix
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Display
 import android.view.MotionEvent
 import android.view.Surface
@@ -192,9 +193,35 @@ class VrPanel(
     }
 
     private fun dispatchTouch(event: MotionEvent) {
-        mainHandler.post {
-            presentation?.window?.decorView?.dispatchTouchEvent(event)
+        val delay = (event.eventTime - SystemClock.uptimeMillis()).coerceIn(0L, 120L)
+        val task = Runnable {
+            val view = presentation?.window?.decorView
+            if (view != null && view.width > 0 && view.height > 0) {
+                val sx = view.width.toFloat() / pixelWidth.toFloat()
+                val sy = view.height.toFloat() / pixelHeight.toFloat()
+                if (sx != 1f || sy != 1f) {
+                    val now = SystemClock.uptimeMillis()
+                    val scaled = MotionEvent.obtain(
+                        event.downTime,
+                        now,
+                        event.action,
+                        event.x * sx,
+                        event.y * sy,
+                        0
+                    )
+                    scaled.source = event.source
+                    view.dispatchTouchEvent(scaled)
+                    scaled.recycle()
+                } else {
+                    view.dispatchTouchEvent(event)
+                }
+            }
             event.recycle()
+        }
+        if (delay > 0L) {
+            mainHandler.postDelayed(task, delay)
+        } else {
+            mainHandler.post(task)
         }
     }
 

@@ -87,7 +87,7 @@ class HubActivity : VrActivity() {
             onPresentationCreated = { pres -> setupMenuUi(pres) }
         ).apply {
             center = Vec3(0f, 0f, -1.8f)
-            worldWidth = 1.9f
+            worldWidth = 1.65f
             visible = true
         }
 
