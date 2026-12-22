@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APKs
 
 on:
   push:
@@ -29,15 +29,21 @@ jobs:
 
       - name: Download MediaPipe Hand Landmarker model
         run: |
-          mkdir -p app/src/main/assets
-          curl -fSL -o app/src/main/assets/hand_landmarker.task \
+          mkdir -p core/src/main/assets
+          curl -fSL -o core/src/main/assets/hand_landmarker.task \
             https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build Hub and Tube Debug APKs
+        run: gradle :hub:assembleDebug :tube:assembleDebug --no-daemon
 
-      - name: Upload APK artifact
+      - name: Upload MR Games Hub APK
         uses: actions/upload-artifact@v4
         with:
-          name: mr-cardboard-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: mr-games-hub-apk
+          path: hub/build/outputs/apk/debug/*.apk
+
+      - name: Upload VR YouTube APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vr-youtube-apk
+          path: tube/build/outputs/apk/debug/*.apk

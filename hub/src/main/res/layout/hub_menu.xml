@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#E612151F"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="MR Games Hub (Альфа)"
+        android:textColor="#FFFFFFFF"
+        android:textSize="34sp"
+        android:textStyle="bold" />
+
+    <!-- Main 2x2 Tile Grid -->
+    <LinearLayout
+        android:id="@+id/tilesContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="24dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnBalls"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_margin="12dp"
+                android:layout_weight="1"
+                android:backgroundTint="#FFE0533C"
+                android:text="⚾ Броски мячиков"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnBow"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_margin="12dp"
+                android:layout_weight="1"
+                android:backgroundTint="#FF2E9E5B"
+                android:text="🏹 Стрельба из лука"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnLens"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_margin="12dp"
+                android:layout_weight="1"
+                android:backgroundTint="#FF3655B3"
+                android:text="⚙ Линзы"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnRecenter"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_margin="12dp"
+                android:layout_weight="1"
+                android:backgroundTint="#FF4A5568"
+                android:text="◎ Центр"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Lens Settings Subview -->
+    <LinearLayout
+        android:id="@+id/lensContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvK1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Дисторсия K1: 0.22"
+            android:textColor="#FFFFFFFF"
+            android:textSize="22sp" />
+
+        <SeekBar
+            android:id="@+id/seekK1"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:max="100" />
+
+        <TextView
+            android:id="@+id/tvK2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Дисторсия K2: 0.10"
+            android:textColor="#FFFFFFFF"
+            android:textSize="22sp" />
+
+        <SeekBar
+            android:id="@+id/seekK2"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:max="100" />
+
+        <TextView
+            android:id="@+id/tvIpd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Смещение IPD: 0.00"
+            android:textColor="#FFFFFFFF"
+            android:textSize="22sp" />
+
+        <SeekBar
+            android:id="@+id/seekIpd"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:max="100" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnResetLens"
+                android:layout_width="wrap_content"
+                android:layout_height="64dp"
+                android:backgroundTint="#FF4A5568"
+                android:paddingHorizontal="24dp"
+                android:text="Сбросить"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnCloseLens"
+                android:layout_width="wrap_content"
+                android:layout_height="64dp"
+                android:layout_marginStart="20dp"
+                android:backgroundTint="#FF2F6BFF"
+                android:paddingHorizontal="28dp"
+                android:text="Готово"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="20sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
