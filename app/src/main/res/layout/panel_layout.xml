@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#E612141A"
+    android:orientation="vertical">
+
+    <!-- Top toolbar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="84dp"
+        android:background="#FF1C202B"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <Button
+            android:id="@+id/btnBack"
+            android:layout_width="150dp"
+            android:layout_height="60dp"
+            android:backgroundTint="#FF2D3446"
+            android:text="← Назад"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/btnHome"
+            android:layout_width="150dp"
+            android:layout_height="60dp"
+            android:layout_marginStart="16dp"
+            android:backgroundTint="#FF2D3446"
+            android:text="Домой"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="MR Cardboard"
+            android:textColor="#FFE8ECF5"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Content area -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Home Screen -->
+        <LinearLayout
+            android:id="@+id/homeContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:padding="40dp">
+
+            <Button
+                android:id="@+id/btnYouTube"
+                android:layout_width="360dp"
+                android:layout_height="220dp"
+                android:layout_marginEnd="40dp"
+                android:backgroundTint="#FFCC181E"
+                android:text="▶ YouTube"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="36sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                android:layout_width="360dp"
+                android:layout_height="220dp"
+                android:backgroundTint="#FF2F6BFF"
+                android:text="⚙ Настройки"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- YouTube WebView -->
+        <WebView
+            android:id="@+id/webView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- Settings Screen -->
+        <ScrollView
+            android:id="@+id/settingsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="32dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvK1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Дисторсия K1: 0.22"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="22sp" />
+
+                <SeekBar
+                    android:id="@+id/seekK1"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:max="100" />
+
+                <TextView
+                    android:id="@+id/tvK2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Дисторсия K2: 0.10"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="22sp" />
+
+                <SeekBar
+                    android:id="@+id/seekK2"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:max="100" />
+
+                <TextView
+                    android:id="@+id/tvIpd"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Смещение IPD: 0.00"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="22sp" />
+
+                <SeekBar
+                    android:id="@+id/seekIpd"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:max="100" />
+
+                <TextView
+                    android:id="@+id/tvPanelScale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Размер панели: 0.72"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="22sp" />
+
+                <SeekBar
+                    android:id="@+id/seekPanelScale"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:max="100" />
+
+                <Button
+                    android:id="@+id/btnResetSettings"
+                    android:layout_width="280dp"
+                    android:layout_height="68dp"
+                    android:layout_marginTop="24dp"
+                    android:backgroundTint="#FF444B5E"
+                    android:text="Сбросить по умолчанию"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="20sp" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</LinearLayout>
